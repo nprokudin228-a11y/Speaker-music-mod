@@ -1,5 +1,7 @@
 package net.nprokudin.speakermusic;
 
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.level.block.Block;
@@ -22,6 +24,13 @@ public class SpeakerMusicMod {
             DeferredRegister.create(ForgeRegistries.BLOCKS, MOD_ID);
     public static final DeferredRegister<net.minecraft.world.item.Item> ITEMS =
             DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);
+    public static final DeferredRegister<SoundEvent> SOUND_EVENTS =
+            DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, MOD_ID);
+
+    public static final RegistryObject<SoundEvent> SPEAKER_MUSIC =
+            SOUND_EVENTS.register("speaker_music",
+                    () -> SoundEvent.createVariableRangeEvent(
+                            new ResourceLocation(MOD_ID, "speaker_music")));
 
     public static final RegistryObject<Block> SPEAKER = BLOCKS.register("speaker",
             () -> new SpeakerBlock(BlockBehaviour.Properties.of()
@@ -33,6 +42,7 @@ public class SpeakerMusicMod {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
+        SOUND_EVENTS.register(modBus);
         ITEMS.register("speaker", () -> new BlockItem(SPEAKER.get(),
                 new net.minecraft.world.item.Item.Properties()));
         modBus.addListener(this::addCreative);
