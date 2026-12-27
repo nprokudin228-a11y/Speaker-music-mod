@@ -1,9 +1,11 @@
 package net.nprokudin.speakermusic;
 
+import java.awt.FileDialog;
+import java.awt.Frame;
 import java.io.File;
+import java.io.IOException;
 import java.nio.file.Files;
-import javax.swing.JFileChooser;
-import javax.swing.SwingUtilities;
+import java.util.Locale;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -14,6 +16,7 @@ import net.minecraft.network.chat.Component;
 public class SpeakerScreen extends Screen {
     private final BlockPos pos;
     private String status = "Choose a WAV audio file";
+
     public SpeakerScreen(BlockPos pos) {
         super(Component.literal("Speaker"));
         this.pos = pos;
@@ -34,23 +37,41 @@ public class SpeakerScreen extends Screen {
 
     private void chooseFile() {
         try {
-            JFileChooser chooser = new JFileChooser();
-            chooser.setDialogTitle("Choose a WAV file for the speaker");
-            chooser.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("WAV audio (*.wav)", "wav"));
-            if (chooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
-                File file = chooser.getSelectedFile();
-                long size = Files.size(file.toPath());
-                if (size > NetworkHandler.MAX_FILE_BYTES || size < 44) {
-                    status = "File must be a WAV under 1 MB";
-                    return;
-                }
-                byte[] bytes = Files.readAllBytes(file.toPath());
-                NetworkHandler.CHANNEL.sendToServer(
-                        new NetworkHandler.UploadPacket(pos, file.getName(), bytes));
-                status = "Sending " + file.getName();
+            FileDialog dialog = new FileDialog((Frame) null, "Choose a WAV file for the speaker",
+                    FileDialog.LOAD);
+            dialog.setFilenameFilter((directory, name) ->
+                    name.toLowerCase(Locale.ROOT).endsWith(".wav"));
+            dialog.setVisible(true);
+
+            String selectedName = dialog.getFile();
+            String selectedDirectory = dialog.getDirectory();
+            dialog.dispose();
+
+            if (selectedName == null || selectedDirectory == null) {
+                status = "File selection cancelled";
+                return;
             }
+
+            File file = new File(selectedDirectory, selectedName);
+            if (!file.isFile() || !file.canRead()) {
+                status = "Cannot access selected file";
+                return;
+            }
+
+            long size = Files.size(file.toPath());
+            if (size > NetworkHandler.MAX_FILE_BYTES || size < 44) {
+                status = "File must be a WAV under 1 MB";
+                return;
+            }
+
+            byte[] bytes = Files.readAllBytes(file.toPath());
+            NetworkHandler.CHANNEL.sendToServer(
+                    new NetworkHandler.UploadPacket(pos, file.getName(), bytes));
+            status = "Sending " + file.getName();
         } catch (Exception ex) {
-            status = "Could not read file: " + ex.getMessage();
+            String message = ex.getMessage();
+            status = "File error: " + (message == null || message.isBlank()
+                    ? ex.getClass().getSimpleName() : message);
         }
     }
 
