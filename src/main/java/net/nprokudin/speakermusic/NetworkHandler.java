@@ -67,8 +67,9 @@ public final class NetworkHandler {
                     && isWave(p.data) && validSpeaker(sender, p.pos)) {
                 ServerLevel level = (ServerLevel) sender.level();
                 MusicPacket packet = new MusicPacket(p.pos, p.fileName, p.data);
-                CHANNEL.send(PacketDistributor.TRACKING_CHUNK.with(() -> level.getChunkAt(p.pos)), packet);
-                CHANNEL.send(PacketDistributor.PLAYER.with(() -> sender), packet);
+                CHANNEL.send(PacketDistributor.NEAR.with(() -> new PacketDistributor.TargetPoint(
+                        p.pos.getX() + 0.5, p.pos.getY() + 0.5, p.pos.getZ() + 0.5,
+                        32.0, level.dimension())), packet);
             }
             ctx.get().setPacketHandled(true);
         }
@@ -88,8 +89,9 @@ public final class NetworkHandler {
             if (sender != null && validSpeaker(sender, p.pos)) {
                 ServerLevel level = (ServerLevel) sender.level();
                 StopMusicPacket packet = new StopMusicPacket(p.pos);
-                CHANNEL.send(PacketDistributor.TRACKING_CHUNK.with(() -> level.getChunkAt(p.pos)), packet);
-                CHANNEL.send(PacketDistributor.PLAYER.with(() -> sender), packet);
+                CHANNEL.send(PacketDistributor.NEAR.with(() -> new PacketDistributor.TargetPoint(
+                        p.pos.getX() + 0.5, p.pos.getY() + 0.5, p.pos.getZ() + 0.5,
+                        32.0, level.dimension())), packet);
             }
             ctx.get().setPacketHandled(true);
         }
