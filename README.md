@@ -1,20 +1,23 @@
 # Speaker Music Mod
 
-Minecraft Forge 1.20.1 (Java 17).
+Minecraft Forge 1.20.1 / Java 17.
 
-Adds one placeable speaker block. Right-clicking it plays the custom sound from the speaker's position. The sound is sent by the server, so nearby players who have the mod installed can hear it in multiplayer.
+Adds one speaker block. Right-click it to open the music menu.
 
-## Add your sound
-The audio file is not included yet. Add an OGG file at:
+## Current prototype
+- Select a local **WAV** file from the computer.
+- The client sends the file to the server.
+- The server relays it to players within 32 blocks in the same dimension.
+- Each client plays it in a loop and fades it with distance (audible range: 24 blocks).
+- Stop button stops playback for nearby players.
 
-`src/main/resources/assets/speakermusic/sounds/speaker/music.ogg`
+All players who should hear the uploaded music need this mod installed on the client and the server.
 
-The registered sound event is `speakermusic:speaker_music`.
+## Current limits
+- WAV only (PCM WAV supported by the Java audio system).
+- Maximum upload size: 1 MiB.
+- This is an early prototype; MP3/OGG, a playlist, and a more polished in-game audio mixer are not implemented yet.
+- Playback uses the computer's Java audio output rather than Minecraft's sound mixer, so Minecraft's master/music sliders may not control it.
 
 ## Build
-GitHub Actions is configured to build the mod on pushes. The mod jar should appear as a workflow artifact after a successful build.
-
-## Controls
-- Right-click the speaker: play the sound.
-- Right-click again: play it again (this first version does not yet have a looping on/off mode).
-- Break the speaker: removes the block.
+Use Java 17 and run `gradle build`. GitHub Actions is configured to build the jar on pushes.
